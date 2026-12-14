@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT KeyControl — Shortcut Dashboard &amp; Settings</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <rect x="2" y="4" width="20" height="16" rx="5" fill="currentColor" opacity="0.18" />
+            <path d="M10 8.5L16 12L10 15.5V8.5Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">YT KeyControl</div>
+          <div class="brand-ver">v1.0.0 &bull; Manifest V3</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList" aria-label="Settings sections">
+        <!-- Populated dynamically -->
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="stat-row">
+          <span>Active shortcuts</span>
+          <strong id="statActive">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Duplicate conflicts</span>
+          <strong id="statDuplicates">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>YouTube overrides</span>
+          <strong id="statOverrides">0</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1 id="sectionTitle">All Shortcuts</h1>
+          <p id="sectionSubtitle">Click any shortcut keycap to record a new key combination. Changes save automatically.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-box" id="searchBox">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search actions or keys..." autocomplete="off" />
+          </div>
+          <button type="button" class="btn" id="resetAllBtn">Reset All to Defaults</button>
+        </div>
+      </header>
+
+      <div id="globalConflictAlert" class="alert-banner alert-danger hidden" role="alert">
+        <div>
+          <strong>Duplicate shortcut conflict detected:</strong>
+          <span id="globalConflictSummary"></span>
+        </div>
+        <button type="button" class="btn btn-sm" id="filterDuplicatesBtn">Show Conflicts</button>
+      </div>
+
+      <div id="shortcutsView" class="view-container">
+        <!-- Shortcut category sections rendered here -->
+      </div>
+
+      <section id="preferencesView" class="view-container hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>General &amp; Appearance</h2>
+            <p>Configure global extension state, theme, and YouTube Shorts support.</p>
+          </div>
+          <div class="pref-list">
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">Enable YT KeyControl</div>
+                <div class="pref-desc">Master switch to pause or resume all custom keyboard shortcuts on YouTube.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefEnabled" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">Interface Theme</div>
+                <div class="pref-desc">Choose Light, Dark, or follow your operating system preference.</div>
+              </div>
+              <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Theme">
+                <button type="button" class="seg-btn" data-theme-opt="system">System</button>
+                <button type="button" class="seg-btn" data-theme-opt="light">Light</button>
+                <button type="button" class="seg-btn" data-theme-opt="dark">Dark</button>
+              </div>
+            </div>
+
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">Enable on YouTube Shorts</div>
+                <div class="pref-desc">Allow custom shortcuts while watching vertical videos on /shorts/ pages.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefShorts" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">Show Quick Shortcuts Button on Video Player</div>
+                <div class="pref-desc">Adds one clickable button on every YouTube video to open important shortcuts &amp; 3-mode switches.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefPlayerButton" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>On-Screen HUD Feedback</h2>
+            <p>Displays a clean, non-intrusive toast overlay inside the YouTube player when you trigger a shortcut.</p>
+          </div>
+          <div class="pref-list">
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">Show On-Screen HUD</div>
+                <div class="pref-desc">Confirm speed changes, seeks, volume, and quality status visually (works in Fullscreen).</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="prefHudEnabled" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">HUD Position</div>
+                <div class="pref-desc">Where the overlay pill appears inside the video frame.</div>
+              </div>
+              <select id="prefHudPosition" class="select-input">
+                <option value="top-right">Top Right</option>
+                <option value="top-left">Top Left</option>
+                <option value="center">Center</option>
+                <option value="bottom-center">Bottom Center</option>
+              </select>
+            </div>
+
+            <div class="pref-row">
+              <div>
+                <div class="pref-label">HUD Duration (ms)</div>
+                <div class="pref-desc">How long the toast stays visible (500–5000 ms).</div>
+              </div>
+              <input type="number" id="prefHudDuration" class="num-input" min="500" max="5000" step="100" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Backup &amp; Restore</h2>
+            <p>Export your shortcut profile to a JSON file or restore a saved configuration.</p>
+          </div>
+          <div class="backup-actions">
+            <button type="button" class="btn" id="exportBtn">Export Settings (.json)</button>
+            <button type="button" class="btn" id="importBtn">Import Settings (.json)</button>
+            <input type="file" id="importFileInput" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+      </section>
+
+      <section id="aboutView" class="view-container hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>Technical Notes &amp; YouTube Behavior</h2>
+            <p>How YT KeyControl keeps playback and quality controls reliable and accurate.</p>
+          </div>
+          <div class="doc-body">
+            <p>
+              <strong>Video Quality Controls:</strong> YT KeyControl uses YouTube's player quality API
+              (with a settings-menu fallback) and inspects each video's actual available quality ladder
+              (144p through 2K/1440p and 4K/2160p).
+            </p>
+            <ul>
+              <li>Step Up / Step Down shortcuts move cleanly one rung up or down the current video's available resolutions.</li>
+              <li>If a requested resolution (such as 2K or 4K) is not offered by the video, YT KeyControl reports it honestly as unavailable instead of faking a switch.</li>
+              <li>Buffered segments already downloaded may finish playing before the new resolution becomes visible, and quality switching is paused during ads or on Shorts.</li>
+            </ul>
+            <p>
+              <strong>Extended Playback Speeds:</strong> YouTube's native player menu supports speeds up to 2.0x.
+              YT KeyControl allows custom speed presets and 3-mode speeds up to 4.0x via the HTML5 video element.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Privacy &amp; Security</h2>
+            <p>Built with minimum necessary permissions.</p>
+          </div>
+          <div class="doc-body">
+            <ul>
+              <li><strong>Zero data collection:</strong> YT KeyControl never collects, logs, or transmits browsing history, watch activity, or personal data.</li>
+              <li><strong>Zero external network calls:</strong> All shortcut logic runs 100% locally in your browser.</li>
+              <li><strong>Minimal permissions:</strong> Only <code>storage</code> (to save your shortcuts via Chrome Storage) and <code>activeTab</code> (to show current player status in the popup) are requested, with content scripts scoped strictly to <code>https://www.youtube.com/*</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Reset all settings to defaults?</h3>
+      <p id="modalDesc">This will restore every keyboard shortcut, speed preset, seek interval, and HUD preference back to factory defaults.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Status Toast -->
+  <div id="saveToast" class="save-toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/actions.js"></script>
+  <script src="../shared/shortcuts.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/theme.js"></script>
+  <script src="../shared/ui.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

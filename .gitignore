@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.zip
+.env
+.env.*
+.vscode/
+
